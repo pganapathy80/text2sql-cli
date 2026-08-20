@@ -1,0 +1,42 @@
+{
+  "q_001": {
+    "sql": "SELECT g.Name AS genre, SUM(il.UnitPrice * il.Quantity) AS total_sales\nFROM InvoiceLine il\nJOIN Track t ON t.TrackId = il.TrackId\nJOIN Genre g ON g.GenreId = t.GenreId\nGROUP BY g.Name\nORDER BY total_sales DESC\nLIMIT 5;",
+    "answer": "Rock ($826.65), Latin ($382.14), Metal ($261.36), Alternative & Punk ($241.56), TV Shows ($93.53)"
+  },
+  "q_002": {
+    "sql": "SELECT a.Title AS album_title\nFROM Album a\nJOIN Artist ar ON a.ArtistId = ar.ArtistId\nWHERE ar.Name = 'AC/DC'\nORDER BY a.AlbumId\nLIMIT 100;",
+    "answer": "For Those About To Rock We Salute You, Let There Be Rock"
+  },
+  "q_003": {
+    "sql": "SELECT FirstName, LastName, Email\nFROM Customer\nWHERE Country = 'Brazil'\nLIMIT 100;",
+    "answer": "5 rows returned (see table)."
+  },
+  "q_004": {
+    "sql": "SELECT mt.Name AS media_type, COUNT(t.TrackId) AS track_count\nFROM MediaType mt\nLEFT JOIN Track t ON t.MediaTypeId = mt.MediaTypeId\nGROUP BY mt.MediaTypeId, mt.Name\nORDER BY track_count DESC\nLIMIT 1;",
+    "answer": "MPEG audio file (3034)"
+  },
+  "q_005": {
+    "sql": "SELECT e.EmployeeId, e.FirstName, e.LastName, COUNT(c.CustomerId) AS customer_count\nFROM Employee e\nLEFT JOIN Customer c ON c.SupportRepId = e.EmployeeId\nGROUP BY e.EmployeeId, e.FirstName, e.LastName\nORDER BY customer_count DESC\nLIMIT 1;",
+    "answer": "1 row: {'EmployeeId': 3, 'FirstName': 'Jane', 'LastName': 'Peacock', 'customer_count': 21}"
+  },
+  "q_006": {
+    "sql": "SELECT p.Name AS playlist_name, COUNT(pt.TrackId) AS track_count\nFROM Playlist p\nLEFT JOIN PlaylistTrack pt ON p.PlaylistId = pt.PlaylistId\nGROUP BY p.PlaylistId, p.Name\nORDER BY track_count DESC;",
+    "answer": "Music (3290), Music (3290), 90’s Music (1477), TV Shows (213), TV Shows (213)"
+  },
+  "q_007": {
+    "sql": "SELECT SUM(Total) AS total_revenue_2021\nFROM Invoice\nWHERE strftime('%Y', InvoiceDate) = '2021';",
+    "answer": "$449.46"
+  },
+  "q_008": {
+    "sql": "SELECT BillingCountry, AVG(Total) AS avg_invoice_total\nFROM Invoice\nGROUP BY BillingCountry\nORDER BY avg_invoice_total DESC;",
+    "answer": "Chile ($6.66), Ireland ($6.52), Hungary ($6.52), Czech Republic ($6.45), Austria ($6.09)"
+  },
+  "q_009": {
+    "sql": "WITH customer_spending AS (\n    SELECT c.CustomerId, c.FirstName, c.LastName, COALESCE(SUM(i.Total),0) AS total_spending\n    FROM Customer c\n    LEFT JOIN Invoice i ON c.CustomerId = i.CustomerId\n    GROUP BY c.CustomerId, c.FirstName, c.LastName\n),\nranked AS (\n    SELECT CustomerId, FirstName, LastName, total_spending,\n           RANK() OVER (ORDER BY total_spending DESC) AS spending_rank\n    FROM customer_spending\n)\nSELECT CustomerId, FirstName, LastName, total_spending, spending_rank\nFROM ranked\nWHERE spending_rank <= 5\nORDER BY spending_rank;",
+    "answer": "5 rows returned (see table)."
+  },
+  "q_010": {
+    "sql": "SELECT ar.Name AS artist_name, COUNT(DISTINCT t.GenreId) AS genre_count\nFROM Track t\nJOIN Album al ON t.AlbumId = al.AlbumId\nJOIN Artist ar ON al.ArtistId = ar.ArtistId\nGROUP BY ar.ArtistId, ar.Name\nHAVING COUNT(DISTINCT t.GenreId) > 3\nORDER BY genre_count DESC;",
+    "answer": "Iron Maiden (4)"
+  }
+}
